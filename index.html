@@ -4,8 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Stockfish Chess</title>
+<title>Chess Arena | Play Stockfish</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
@@ -17,8 +16,8 @@
 body {
   margin: 0;
   padding: 25px;
-  background: #f2f2f2;
-  color: #333;
+  background: #f7f7f7;
+  color: #312e2b;
   font-family: Arial, sans-serif;
 }
 
@@ -33,7 +32,7 @@ header {
 }
 
 h1 {
-  font-size: 30px;
+  font-size: 32px;
   margin-bottom: 8px;
 }
 
@@ -54,7 +53,7 @@ h1 {
   width: 100%;
   background: white;
   padding: 5px;
-  box-shadow: 0 2px 12px #0002;
+  box-shadow: 0 3px 12px #0002;
 }
 
 .board {
@@ -66,14 +65,14 @@ h1 {
 .square {
   aspect-ratio: 1;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   position: relative;
   cursor: pointer;
   border: none;
   padding: 0;
   font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-  font-size: clamp(25px, 7vw, 65px);
+  font-size: clamp(28px, 7vw, 68px);
   line-height: 1;
 }
 
@@ -99,15 +98,15 @@ h1 {
   width: 25%;
   height: 25%;
   border-radius: 50%;
-  background: #000;
-  opacity: 0.22;
+  background: #222;
+  opacity: 0.25;
 }
 
 .square.capture::after {
   content: "";
   position: absolute;
   inset: 4%;
-  border: 5px solid #000;
+  border: 5px solid #222;
   border-radius: 50%;
   opacity: 0.2;
 }
@@ -115,7 +114,7 @@ h1 {
 .white-piece {
   color: #fff;
   text-shadow:
-    1px 1px 1px #333,
+    1px 1px 2px #222,
     -1px -1px 1px #777,
     1px 2px 3px #333;
 }
@@ -234,67 +233,64 @@ button:disabled {
 
 <div class="container">
 
-<header>
-  <h1>♟ Chess Arena</h1>
-  <div class="subtitle">
-    Play against Stockfish Artificial Intelligence
-  </div>
-</header>
+  <header>
+    <h1>♟ Chess Arena</h1>
+    <div class="subtitle">
+      Play against Stockfish Artificial Intelligence
+    </div>
+  </header>
 
-<div class="game">
+  <div class="game">
 
-  <div class="board-wrapper">
-    <div class="board" id="board"></div>
-  </div>
-
-  <div class="panel">
-
-    <h2>Game Controls</h2>
-
-    <div class="status" id="status">
-      Loading Stockfish engine...
+    <div class="board-wrapper">
+      <div class="board" id="board"></div>
     </div>
 
-    <label for="difficulty">AI Difficulty</label>
+    <div class="panel">
 
-    <select id="difficulty">
-      <option value="5">Easy</option>
-      <option value="9" selected>Medium</option>
-      <option value="13">Hard</option>
-      <option value="17">Expert</option>
-    </select>
+      <h2>Game Controls</h2>
 
-    <button id="newGame">New Game</button>
+      <div class="status" id="status">
+        Loading Stockfish engine...
+      </div>
 
-    <button class="undo-button" id="undo">
-      Undo Last Turn
-    </button>
+      <label for="difficulty">AI Difficulty</label>
 
-    <h3>Move History</h3>
+      <select id="difficulty">
+        <option value="5">Easy</option>
+        <option value="9" selected>Medium</option>
+        <option value="13">Hard</option>
+        <option value="17">Expert</option>
+      </select>
 
-    <div class="moves" id="moves">
-      No moves yet.
+      <button id="newGame">New Game</button>
+
+      <button class="undo-button" id="undo">
+        Undo Last Turn
+      </button>
+
+      <h3>Move History</h3>
+
+      <div class="moves" id="moves">
+        No moves yet.
+      </div>
+
+      <div class="info">
+        You play as White. Stockfish plays as Black.
+        <br><br>
+        Select a piece and then select its destination.
+        The AI will automatically calculate its response.
+      </div>
+
     </div>
-
-    <div class="info">
-      You play as White. Stockfish plays as Black.
-
-      <br><br>
-
-      Select a piece and then select its destination.
-      The AI will calculate its response automatically.
-    </div>
-
   </div>
-
-</div>
 </div>
 
 <script>
 
-// =====================================
+// ========================================
 // 1. CREATE THE CHESS GAME
-// =====================================
+// ========================================
 
 const game = new Chess();
 
@@ -327,34 +323,37 @@ let engine = null;
 let lastMove = null;
 
 
-// =====================================
-// 2. LOAD STOCKFISH DIRECTLY
-// =====================================
+// ========================================
+// 2. LOAD STOCKFISH FROM LOCAL WORKER
+// ========================================
 
 function startEngine() {
 
-  status.textContent = "Downloading Stockfish...";
+  status.textContent = "Loading Stockfish...";
 
   try {
 
-    engine = new Worker(
-      "https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232.js"
-    );
+    // IMPORTANT:
+    // This worker is hosted in your own GitHub repository.
+    engine = new Worker("./engine-worker.js");
 
     engine.onmessage = function(event) {
 
       const message = String(event.data);
 
+      console.log("Stockfish:", message);
+
       if (message === "uciok") {
         engine.postMessage("isready");
       }
 
-      if (message === "readyok") {
+      else if (message === "readyok") {
         engineReady = true;
+        status.textContent = "Stockfish is ready. Your turn!";
         render();
       }
 
-      if (message.startsWith("bestmove")) {
+      else if (message.startsWith("bestmove")) {
 
         const bestMove = message.split(" ")[1];
 
@@ -388,12 +387,13 @@ function startEngine() {
 
     engine.onerror = function(error) {
 
-      console.error("Stockfish error:", error);
+      console.error("Stockfish worker error:", error);
 
       engineReady = false;
+      thinking = false;
 
       status.textContent =
-        "Stockfish failed to load. Refresh the page or check your internet connection.";
+        "Stockfish could not load. Check engine-worker.js and its WASM file.";
 
     };
 
@@ -401,25 +401,24 @@ function startEngine() {
 
   } catch(error) {
 
-    console.error(error);
+    console.error("Engine startup error:", error);
 
-    status.textContent = "Unable to start Stockfish.";
+    status.textContent =
+      "Unable to start Stockfish. Check the browser console.";
 
   }
-
 }
 
 
-// =====================================
+// ========================================
 // 3. DRAW THE CHESSBOARD
-// =====================================
+// ========================================
 
 function render() {
 
   board.innerHTML = "";
 
   const position = game.board();
-
   const files = "abcdefgh";
 
   for (let row = 0; row < 8; row++) {
@@ -427,7 +426,6 @@ function render() {
     for (let col = 0; col < 8; col++) {
 
       const squareName = files[col] + (8 - row);
-
       const piece = position[row][col];
 
       const square = document.createElement("button");
@@ -449,11 +447,9 @@ function render() {
       }
 
       if (targets.includes(squareName)) {
-
         square.classList.add(
           piece ? "capture" : "target"
         );
-
       }
 
       if (piece) {
@@ -467,7 +463,6 @@ function render() {
           '<span class="' + color + '">' +
           pieces[piece.color + piece.type] +
           '</span>';
-
       }
 
       square.addEventListener("click", function() {
@@ -475,9 +470,7 @@ function render() {
       });
 
       board.appendChild(square);
-
     }
-
   }
 
   updateStatus();
@@ -489,17 +482,18 @@ function render() {
 }
 
 
-// =====================================
+// ========================================
 // 4. HANDLE PLAYER MOVES
-// =====================================
+// ========================================
 
 function clickSquare(squareName) {
 
-  if (thinking || !engineReady || game.game_over()) {
-    return;
-  }
-
-  if (game.turn() !== "w") {
+  if (
+    thinking ||
+    !engineReady ||
+    game.game_over() ||
+    game.turn() !== "w"
+  ) {
     return;
   }
 
@@ -525,12 +519,12 @@ function clickSquare(squareName) {
 
       render();
 
-      setTimeout(makeAIMove, 200);
+      if (!game.game_over()) {
+        setTimeout(makeAIMove, 200);
+      }
 
       return;
-
     }
-
   }
 
   if (piece && piece.color === "w") {
@@ -550,13 +544,12 @@ function clickSquare(squareName) {
   }
 
   render();
-
 }
 
 
-// =====================================
+// ========================================
 // 5. STOCKFISH AI MOVE
-// =====================================
+// ========================================
 
 function makeAIMove() {
 
@@ -578,15 +571,13 @@ function makeAIMove() {
   );
 
   engine.postMessage("position fen " + game.fen());
-
   engine.postMessage("go depth " + depth);
-
 }
 
 
-// =====================================
+// ========================================
 // 6. UPDATE GAME STATUS
-// =====================================
+// ========================================
 
 function updateStatus() {
 
@@ -631,24 +622,20 @@ function updateStatus() {
         : "Black to move.";
 
   }
-
 }
 
 
-// =====================================
+// ========================================
 // 7. DISPLAY MOVE HISTORY
-// =====================================
+// ========================================
 
 function updateMoves() {
 
   const history = game.history();
 
   if (history.length === 0) {
-
     moves.textContent = "No moves yet.";
-
     return;
-
   }
 
   let output = "";
@@ -666,17 +653,20 @@ function updateMoves() {
   }
 
   moves.textContent = output;
-
   moves.scrollTop = moves.scrollHeight;
-
 }
 
 
-// =====================================
+// ========================================
 // 8. NEW GAME BUTTON
-// =====================================
+// ========================================
 
 document.getElementById("newGame").onclick = function() {
+
+  if (engine) {
+    engine.postMessage("stop");
+    engine.postMessage("ucinewgame");
+  }
 
   game.reset();
 
@@ -685,19 +675,14 @@ document.getElementById("newGame").onclick = function() {
   thinking = false;
   lastMove = null;
 
-  if (engine) {
-    engine.postMessage("stop");
-    engine.postMessage("ucinewgame");
-  }
-
   render();
 
 };
 
 
-// =====================================
+// ========================================
 // 9. UNDO BUTTON
-// =====================================
+// ========================================
 
 undoButton.onclick = function() {
 
@@ -727,13 +712,12 @@ undoButton.onclick = function() {
 };
 
 
-// =====================================
-// 10. START EVERYTHING
-// =====================================
-
-startEngine();
+// ========================================
+// 10. START THE GAME
+// ========================================
 
 render();
+startEngine();
 
 </script>
 
