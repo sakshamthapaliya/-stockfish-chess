@@ -13,41 +13,34 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  padding: 20px;
   background: #111827;
-  color: #f9fafb;
+  color: white;
   font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
 }
 
 .container {
-  width: 100%;
-  max-width: 1050px;
+  max-width: 950px;
+  margin: auto;
 }
 
-header {
+h1 {
   text-align: center;
-  margin-bottom: 25px;
+  color: #facc15;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 32px;
-  letter-spacing: 2px;
-}
-
-header p {
+.subtitle {
+  text-align: center;
   color: #9ca3af;
 }
 
 .game {
   display: grid;
-  grid-template-columns: minmax(280px, 600px) minmax(220px, 300px);
-  gap: 25px;
+  grid-template-columns: minmax(0, 600px) minmax(220px, 300px);
+  gap: 20px;
+  justify-content: center;
   align-items: start;
+  margin-top: 25px;
 }
 
 .board {
@@ -55,8 +48,6 @@ header p {
   grid-template-columns: repeat(8, 1fr);
   width: 100%;
   border: 5px solid #374151;
-  border-radius: 5px;
-  overflow: hidden;
 }
 
 .square {
@@ -66,80 +57,44 @@ header p {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   cursor: pointer;
   font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-  font-size: clamp(25px, 6vw,  sixty);
-  font-size: clamp(25px, 6vw, 60px);
+  font-size: clamp(25px, 7vw, 60px);
 }
 
 .light { background: #f0d9b5; }
 .dark { background: #b58863; }
-
-.square.selected {
-  background: #eab308;
-}
-
-.square.target::after {
-  content: "";
-  width: 25%;
-  height: 25%;
-  border-radius: 50%;
-  background: #166534;
-  opacity: .65;
-  position: absolute;
-}
-
-.square.capture::after {
-  content: "";
-  position: absolute;
-  inset: 5%;
-  border: 5px solid #166534;
-  border-radius: 50%;
-  opacity: .65;
-}
+.selected { background: #eab308 !important; }
 
 .white-piece {
-  color: #fff;
-  text-shadow: 1px 2px 2px #222;
+  color: white;
+  text-shadow: 1px 2px 2px black;
 }
 
 .black-piece {
   color: #171717;
-  text-shadow: 1px 1px 1px #fff;
 }
 
 .panel {
   background: #1f2937;
-  border: 1px solid #374151;
-  border-radius: 12px;
   padding: 20px;
-}
-
-.panel h2 {
-  margin-top: 0;
+  border-radius: 12px;
 }
 
 .status {
   background: #111827;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 16px;
   color: #a7f3d0;
-  min-height: 44px;
-}
-
-label {
-  display: block;
-  margin: 14px 0 7px;
-  color: #d1d5db;
+  padding: 12px;
+  border-radius: 7px;
+  min-height: 45px;
 }
 
 select, button {
   width: 100%;
   padding: 12px;
-  border-radius: 7px;
+  margin-top: 10px;
   border: none;
+  border-radius: 7px;
   font-size: 15px;
 }
 
@@ -152,38 +107,22 @@ button {
   background: #2563eb;
   color: white;
   cursor: pointer;
-  margin-top: 10px;
-  font-weight: bold;
 }
 
 button:hover { background: #1d4ed8; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-
-.secondary { background: #4b5563; }
-.secondary:hover { background: #6b7280; }
 
 .moves {
   background: #111827;
-  border-radius: 8px;
-  padding: 12px;
-  height: 180px;
+  border-radius: 7px;
+  padding: 10px;
+  height: 170px;
   overflow-y: auto;
-  line-height: 1.8;
-  color: #d1d5db;
+  white-space: pre-wrap;
   font-family: monospace;
 }
 
-.note {
-  color: #9ca3af;
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 16px;
-}
-
-@media (max-width: 700px) {
-  body { padding: 12px; }
+@media(max-width: 700px) {
   .game { grid-template-columns: 1fr; }
-  header h1 { font-size: 25px; }
 }
 </style>
 </head>
@@ -191,65 +130,59 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 <body>
 <div class="container">
 
-<header>
-  <h1>♟ STOCKFISH CHESS ARENA</h1>
-  <p>Challenge the power of artificial intelligence.</p>
-</header>
+<h1>♟ STOCKFISH CHESS ARENA</h1>
+<p class="subtitle">Challenge the power of artificial intelligence.</p>
 
 <div class="game">
 
-  <div>
-    <div class="board" id="board"></div>
-  </div>
+<div>
+  <div class="board" id="board"></div>
+</div>
 
-  <div class="panel">
-    <h2>Game Controls</h2>
+<div class="panel">
 
-    <div class="status" id="status">Loading chess engine...</div>
+<h2>Game Controls</h2>
 
-    <label for="difficulty">AI Difficulty</label>
-    <select id="difficulty">
-      <option value="5">Easy</option>
-      <option value="9" selected>Medium</option>
-      <option value="13">Hard</option>
-      <option value="17">Expert</option>
-    </select>
+<div class="status" id="status">Loading Stockfish...</div>
 
-    <button id="newGame">New Game</button>
-    <button class="secondary" id="undo">Undo Last Turn</button>
+<label>AI Difficulty</label>
+<select id="difficulty">
+  <option value="5">Easy</option>
+  <option value="9" selected>Medium</option>
+  <option value="13">Hard</option>
+  <option value="17">Expert</option>
+</select>
 
-    <h3>Move History</h3>
-    <div class="moves" id="moves">No moves yet.</div>
+<button id="newGame">New Game</button>
+<button id="undo">Undo Last Turn</button>
 
-    <p class="note">
-      You play as White. Stockfish plays as Black.
-      Select a piece and then select its destination.
-      The AI may take a few seconds to calculate its move.
-    </p>
-  </div>
+<h3>Move History</h3>
+<div class="moves" id="moves">No moves yet.</div>
 
+<p>You play White. Stockfish plays Black.</p>
+
+</div>
 </div>
 </div>
 
 <script>
 const game = new Chess();
 
-const boardElement = document.getElementById("board");
-const statusElement = document.getElementById("status");
-const movesElement = document.getElementById("moves");
-const undoButton = document.getElementById("undo");
+const board = document.getElementById("board");
+const status = document.getElementById("status");
+const moves = document.getElementById("moves");
 
 const pieces = {
-  wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
-  bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟"
+  wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
+  bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
 };
 
 let selected = null;
-let legalTargets = [];
+let targets = [];
 let thinking = false;
 let engineReady = false;
 let engine = null;
-let gameHistory = [];
+let moveHistory = [];
 
 function startEngine() {
   try {
@@ -264,19 +197,20 @@ function startEngine() {
 
       if (message === "readyok") {
         engineReady = true;
-        statusElement.textContent = "Engine ready. Your move!";
         render();
       }
 
       if (message.startsWith("bestmove")) {
-        const move = message.split(" ")[1];
+        const bestMove = message.split(" ")[1];
 
-        if (move && move !== "(none)" && !game.game_over()) {
-          game.move({
-            from: move.substring(0, 2),
-            to: move.substring(2, 4),
-            promotion: move.length > 4 ? move[4] : "q"
+        if (bestMove && bestMove !== "(none)" && !game.game_over()) {
+          const move = game.move({
+            from: bestMove.substring(0, 2),
+            to: bestMove.substring(2, 4),
+            promotion: bestMove.length > 4 ? bestMove[4] : "q"
           });
+
+          if (move) moveHistory.push(move);
         }
 
         thinking = false;
@@ -285,28 +219,30 @@ function startEngine() {
     };
 
     engine.onerror = function() {
-      statusElement.textContent =
-        "Could not load Stockfish. Check the engine-worker.js file.";
+      status.textContent = "Engine loading failed. Check engine-worker.js.";
     };
 
     engine.postMessage("uci");
-  } catch (error) {
-    statusElement.textContent = "Engine failed to start.";
+
+  } catch(error) {
+    status.textContent = "Could not start the engine.";
   }
 }
 
 function render() {
-  boardElement.innerHTML = "";
+  board.innerHTML = "";
 
   const position = game.board();
   const files = "abcdefgh";
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
+
       const squareName = files[col] + (8 - row);
       const piece = position[row][col];
 
       const square = document.createElement("button");
+
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
 
@@ -314,77 +250,78 @@ function render() {
         square.classList.add("selected");
       }
 
-      if (legalTargets.includes(squareName)) {
-        square.classList.add(
-          piece ? "capture" : "target"
-        );
+      if (targets.includes(squareName)) {
+        square.style.outline = "4px solid #166534";
       }
 
       if (piece) {
         const color = piece.color === "w" ? "white-piece" : "black-piece";
+
         square.innerHTML =
           '<span class="' + color + '">' +
-          pieces[piece.color + piece.type] + "</span>";
+          pieces[piece.color + piece.type] +
+          '</span>';
       }
 
-      square.addEventListener("click", () => clickSquare(squareName));
-      boardElement.appendChild(square);
+      square.addEventListener("click", function() {
+        clickSquare(squareName);
+      });
+
+      board.appendChild(square);
     }
   }
 
   updateStatus();
   updateMoves();
-  undoButton.disabled = gameHistory.length === 0 || thinking;
 }
 
-function clickSquare(square) {
+function clickSquare(squareName) {
+
   if (thinking || !engineReady || game.game_over()) return;
   if (game.turn() !== "w") return;
 
-  const piece = game.get(square);
+  const piece = game.get(squareName);
 
   if (selected) {
+
     const move = game.move({
       from: selected,
-      to: square,
+      to: squareName,
       promotion: "q"
     });
 
     if (move) {
-      gameHistory.push(move);
+      moveHistory.push(move);
       selected = null;
-      legalTargets = [];
+      targets = [];
       render();
-      window.setTimeout(makeAIMove, 150);
+      setTimeout(makeAIMove, 200);
       return;
     }
   }
 
   if (piece && piece.color === "w") {
-    selected = square;
-    legalTargets = game.moves({
-      square: square,
+    selected = squareName;
+
+    targets = game.moves({
+      square: squareName,
       verbose: true
     }).map(move => move.to);
+
   } else {
     selected = null;
-    legalTargets = [];
+    targets = [];
   }
 
   render();
 }
 
 function makeAIMove() {
-  if (game.game_over()) {
-    render();
-    return;
-  }
 
-  if (!engineReady || !engine) return;
+  if (game.game_over() || !engineReady) return;
 
   thinking = true;
-  statusElement.textContent = "Stockfish is thinking...";
-  render();
+  updateStatus();
 
   const depth = Number(document.getElementById("difficulty").value);
 
@@ -393,70 +330,94 @@ function makeAIMove() {
 }
 
 function updateStatus() {
+
   if (game.in_checkmate()) {
-    statusElement.textContent =
-      game.turn() === "w" ? "Checkmate! Stockfish wins." : "You win! Checkmate.";
-  } else if (game.in_draw()) {
-    statusElement.textContent = "Game drawn.";
-  } else if (thinking) {
-    statusElement.textContent = "Stockfish is thinking...";
-  } else if (!engineReady) {
-    statusElement.textContent = "Loading Stockfish engine...";
-  } else if (game.in_check()) {
-    statusElement.textContent =
-      game.turn() === "w" ? "Your king is in check!" : "Stockfish is in check!";
-  } else {
-    statusElement.textContent =
-      game.turn() === "w" ? "Your turn — White to move." : "Black to move.";
+    status.textContent =
+      game.turn() === "w" ? "Checkmate! Stockfish wins." : "Congratulations! You win!";
+  }
+
+  else if (game.in_draw()) {
+    status.textContent = "Game drawn.";
+  }
+
+  else if (!engineReady) {
+    status.textContent = "Loading Stockfish engine...";
+  }
+
+  else if (thinking) {
+    status.textContent = "Stockfish is thinking...";
+  }
+
+  else if (game.in_check()) {
+    status.textContent = "Check!";
+  }
+
+  else {
+    status.textContent =
+      game.turn() === "w" ? "Your turn! White to move." : "Black to move.";
   }
 }
 
 function updateMoves() {
+
   const history = game.history();
+
   if (history.length === 0) {
-    movesElement.textContent = "No moves yet.";
+    moves.textContent = "No moves yet.";
     return;
   }
 
   let output = "";
+
   for (let i = 0; i < history.length; i += 2) {
-    output += (Math.floor(i / 2) + 1) + ". " + history[i] +
-      (history[i + 1] ? "   " + history[i + 1] : "") + "\n";
+    output +=
+      (Math.floor(i / 2) + 1) + ". " +
+      history[i] + "   " +
+      (history[i + 1] || "") + "\n";
   }
 
-  movesElement.textContent = output;
-  movesElement.scrollTop = movesElement.scrollHeight;
+  moves.textContent = output;
+  moves.scrollTop = moves.scrollHeight;
 }
 
-document.getElementById("newGame").addEventListener("click", () => {
+document.getElementById("newGame").onclick = function() {
+
   game.reset();
-  gameHistory = [];
+
+  moveHistory = [];
   selected = null;
-  legalTargets = [];
+  targets = [];
   thinking = false;
 
   if (engine) engine.postMessage("stop");
 
   render();
-});
+};
 
-undoButton.addEventListener("click", () => {
+document.getElementById("undo").onclick = function() {
+
   if (thinking) return;
 
   if (game.history().length >= 2) {
     game.undo();
     game.undo();
-  } else if (game.history().length === 1) {
+    moveHistory.splice(-2);
+  }
+
+  else if (game.history().length === 1) {
     game.undo();
+    moveHistory.splice(-1);
   }
 
   selected = null;
-  legalTargets = [];
+  targets = [];
+
   render();
-});
+};
 
 startEngine();
 render();
 </script>
+
 </body>
 </html>
